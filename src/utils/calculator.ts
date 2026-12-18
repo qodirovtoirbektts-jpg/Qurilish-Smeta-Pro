@@ -80,7 +80,7 @@ export function calculateEstimate(
       }
     }
 
-    // 3. Wall Finishing (Oboy / Bo'yoq)
+    // 3. Wall Finishing (Oboy / Boʻyoq)
     if (room.selectedWorks.finishing) {
       const shpatMat = materialsCatalog.find(m => m.id === 'mat_shpatlyovka');
       if (shpatMat) {

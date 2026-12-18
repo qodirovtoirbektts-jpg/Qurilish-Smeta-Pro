@@ -33,7 +33,7 @@ export default function App() {
   const [rooms, setRooms] = useState<RoomItem[]>(INITIAL_ROOMS);
   const [materials, setMaterials] = useState<MaterialItem[]>(DEFAULT_MATERIALS);
   const [globalWaste, setGlobalWaste] = useState<number>(8);
-  const [projectName, setProjectName] = useState<string>("3-Xonali Kvartira Kapital Ta'miri");
+  const [projectName, setProjectName] = useState<string>("3-Xonali Kvartira Kapital Taʼmiri");
   const [savedEstimates, setSavedEstimates] = useState<SavedEstimate[]>([]);
 
   // Room editor modal state
@@ -47,6 +47,7 @@ export default function App() {
     recommendations: string[];
     optimizedBudget: number;
     riskFactors: string[];
+    offline?: boolean;
   } | null>(null);
 
   // Load saved estimates from localStorage on mount
@@ -152,12 +153,12 @@ export default function App() {
 
   // Export CSV
   const handleExportCSV = () => {
-    let csv = 'Material nomi,Kategoriyasi,Birlik,Miqdori (zaxira bilan),Birlik narxi (UZS),Jami narx (UZS)\n';
+    let csv = 'Material nomi,Kategoriyasi,Birlik,Miqdori (zaxira bilan),Birlik narxi (soʻm),Jami narx (soʻm)\n';
     calculation.materialsBreakdown.forEach(m => {
       csv += `"${m.name}","${m.category}","${m.unit}",${m.totalQuantity},${m.unitPrice},${m.totalPrice}\n`;
     });
     csv += `\nUmumiy Maydon:,${calculation.totalFloorArea} m²\n`;
-    csv += `Umumiy Smeta:,${calculation.grandTotal} UZS\n`;
+    csv += `Umumiy Smeta:,${calculation.grandTotal} soʻm\n`;
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -183,12 +184,18 @@ export default function App() {
           materialsList: calculation.materialsBreakdown
         })
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || data.error) {
+        throw new Error(data?.error || 'Server javob bermadi');
+      }
       setAiResult(data);
     } catch (e) {
       console.error(e);
       setAiResult({
-        analysis: "AI tahlilida xatolik yuz berdi. Internet aloqasini tekshiring.",
+        offline: true,
+        analysis: e instanceof Error && e.message !== 'Server javob bermadi' && e.message !== 'Failed to fetch'
+          ? e.message
+          : "Server bilan bogʻlanib boʻlmadi. Internet aloqasini tekshiring. Quyida umumiy maslahatlar.",
         recommendations: ["Materiallarni zaxira bilan oling.", "Pudratchi bilan shartnomani rasmiylashtiring."],
         optimizedBudget: calculation.grandTotal * 1.1,
         riskFactors: ["Narxlar tebranishi"]
@@ -233,7 +240,7 @@ export default function App() {
             <div className="h-6 w-px bg-slate-800"></div>
             <div>
               <span className="text-xs text-slate-400 block">Umumiy Smeta:</span>
-              <span className="font-semibold text-emerald-400">{formatNumber(calculation.grandTotal)} UZS</span>
+              <span className="font-semibold text-emerald-400">{formatNumber(calculation.grandTotal)} soʻm</span>
             </div>
           </div>
         </div>
@@ -248,7 +255,7 @@ export default function App() {
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
             }`}
           >
-            <Home className="w-4 h-4" /> Xonalar va O'lchamlar
+            <Home className="w-4 h-4" /> Xonalar va Oʻlchamlar
           </button>
           <button
             onClick={() => setActiveTab('estimate')}
@@ -305,7 +312,7 @@ export default function App() {
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 border border-slate-800 p-5 rounded-2xl">
               <div>
                 <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-                  <Home className="w-5 h-5 text-amber-400" /> Loyiha va Xonalar Ro'yxati
+                  <Home className="w-5 h-5 text-amber-400" /> Loyiha va Xonalar Roʻyxati
                 </h2>
                 <p className="text-sm text-slate-400 mt-1">
                   Har bir xonaning uzunligi, eni, balandligi va bajariladigan ish turlarini kiriting.
@@ -323,7 +330,7 @@ export default function App() {
                   onClick={handleOpenAddRoom}
                   className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 whitespace-nowrap cursor-pointer transition-all"
                 >
-                  <Plus className="w-4 h-4" /> Xona Qo'shish
+                  <Plus className="w-4 h-4" /> Xona Qoʻshish
                 </button>
               </div>
             </div>
@@ -333,7 +340,7 @@ export default function App() {
               <div className="flex items-center gap-3">
                 <Info className="w-5 h-5 text-indigo-400" />
                 <div>
-                  <h4 className="text-sm font-medium text-slate-200">Zaxira foizi (Zapaska / Chislo otxodov)</h4>
+                  <h4 className="text-sm font-medium text-slate-200">Zaxira foizi</h4>
                   <p className="text-xs text-slate-400">Material kesish va sinish xarajatlarini qoplash uchun umumiy zaxira.</p>
                 </div>
               </div>
@@ -378,7 +385,7 @@ export default function App() {
                           <button
                             onClick={() => handleDeleteRoom(room.id)}
                             className="p-1.5 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-rose-400 transition-colors"
-                            title="O'chirish"
+                            title="Oʻchirish"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -387,7 +394,7 @@ export default function App() {
 
                       <div className="grid grid-cols-3 gap-2 bg-slate-950/60 p-3 rounded-xl mb-4 text-center">
                         <div>
-                          <span className="text-[10px] text-slate-400 uppercase tracking-wider block">O'lcham (L×E×H)</span>
+                          <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Oʻlcham (L×E×H)</span>
                           <span className="text-xs font-semibold text-slate-200">{room.length}×{room.width}×{room.height}m</span>
                         </div>
                         <div>
@@ -404,7 +411,7 @@ export default function App() {
                         <div className="flex justify-between py-1 border-b border-slate-800/50">
                           <span className="text-slate-400">Suvoq & Pardoz:</span>
                           <span className={room.selectedWorks.plaster ? "text-emerald-400 font-medium" : "text-slate-500"}>
-                            {room.selectedWorks.plaster ? "Ha" : "Yo'q"}
+                            {room.selectedWorks.plaster ? "Ha" : "Yoʻq"}
                           </span>
                         </div>
                         <div className="flex justify-between py-1 border-b border-slate-800/50">
@@ -447,7 +454,7 @@ export default function App() {
                   <Calculator className="w-5 h-5 text-amber-400" /> Umumiy Smeta va Materiallar Sarfi
                 </h2>
                 <p className="text-sm text-slate-400 mt-1">
-                  Barcha xonalar bo'yicha jami talab qilinadigan qurilish materiallari va xarajatlar kalkulyatsiyasi.
+                  Barcha xonalar boʻyicha jami talab qilinadigan qurilish materiallari va xarajatlar kalkulyatsiyasi.
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -488,14 +495,14 @@ export default function App() {
               </div>
               <div className="bg-slate-900 border border-amber-500/30 p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-amber-950/20">
                 <span className="text-xs text-amber-400 block mb-1 font-medium">Jami Hisoblangan Smeta</span>
-                <span className="text-2xl font-bold text-amber-400">{formatNumber(calculation.grandTotal)} <span className="text-xs font-normal text-slate-300">UZS</span></span>
+                <span className="text-2xl font-bold text-amber-400">{formatNumber(calculation.grandTotal)} <span className="text-xs font-normal text-slate-300">soʻm</span></span>
               </div>
             </div>
 
             {/* Detailed Table */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
               <div className="px-6 py-4 border-b border-slate-800 flex justify-between items-center">
-                <h3 className="font-bold text-slate-100">Materiallar va Narxlar Ro'yxati</h3>
+                <h3 className="font-bold text-slate-100">Materiallar va Narxlar Roʻyxati</h3>
                 <span className="text-xs text-slate-400">Zaxira foizi: {globalWaste}% kiritilgan</span>
               </div>
               <div className="overflow-x-auto">
@@ -529,15 +536,15 @@ export default function App() {
                         </td>
                         <td className="px-6 py-4 text-right text-slate-300 font-mono">{item.baseQuantity} {item.unit}</td>
                         <td className="px-6 py-4 text-right font-semibold text-amber-400 font-mono">{item.totalQuantity} {item.unit}</td>
-                        <td className="px-6 py-4 text-right text-slate-300 font-mono">{formatNumber(item.unitPrice)} UZS</td>
-                        <td className="px-6 py-4 text-right font-bold text-emerald-400 font-mono">{formatNumber(item.totalPrice)} UZS</td>
+                        <td className="px-6 py-4 text-right text-slate-300 font-mono">{formatNumber(item.unitPrice)} soʻm</td>
+                        <td className="px-6 py-4 text-right font-bold text-emerald-400 font-mono">{formatNumber(item.totalPrice)} soʻm</td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
                     <tr className="bg-slate-950 border-t-2 border-slate-800 font-bold">
                       <td colSpan={6} className="px-6 py-4 text-right text-slate-300 uppercase text-xs">Jami Xarajat:</td>
-                      <td className="px-6 py-4 text-right text-amber-400 text-base font-mono">{formatNumber(calculation.grandTotal)} UZS</td>
+                      <td className="px-6 py-4 text-right text-amber-400 text-base font-mono">{formatNumber(calculation.grandTotal)} soʻm</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -552,10 +559,10 @@ export default function App() {
             <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
                 <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-amber-400" /> Material Sarfi Me'yorlari va Narxlar Katalogi
+                  <Layers className="w-5 h-5 text-amber-400" /> Material Sarfi Meʼyorlari va Narxlar Katalogi
                 </h2>
                 <p className="text-sm text-slate-400 mt-1">
-                  Bozor narxlarini o'zingizga mos ravishda tahrirlang. Kalkulyatsiya darhol yangilanadi.
+                  Bozor narxlarini oʻzingizga mos ravishda tahrirlang. Kalkulyatsiya darhol yangilanadi.
                 </p>
               </div>
               <button
@@ -579,7 +586,7 @@ export default function App() {
 
                   <div className="space-y-3 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-slate-400">Sarf me'yori:</span>
+                      <span className="text-slate-400">Sarf meʼyori:</span>
                       <span className="font-medium text-slate-200">{mat.consumptionNorm} {mat.unit} / m²</span>
                     </div>
                     <div className="flex justify-between items-center text-xs">
@@ -614,7 +621,7 @@ export default function App() {
                   <Sparkles className="w-5 h-5 text-amber-400" /> Gemini AI Qurilish Muhandisi va Maslahatchisi
                 </h2>
                 <p className="text-sm text-slate-300 mt-1">
-                  Loyiha o'lchamlari va materiallar sarfini sun'iy intellekt orqali chuqur tahlil qiling, xavf-xatarlar va tejamkorlik tavsiyalarini oling.
+                  Loyiha oʻlchamlari va materiallar sarfini sunʼiy intellekt orqali chuqur tahlil qiling, xavf-xatarlar va tejamkorlik tavsiyalarini oling.
                 </p>
               </div>
               <button
@@ -631,12 +638,17 @@ export default function App() {
               <div className="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center space-y-4">
                 <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
                 <p className="text-slate-300 font-medium">Gemini AI loyihangizni tahlil qilmoqda...</p>
-                <p className="text-xs text-slate-500">Materiallar hajmi, bozor stavkalari va muhandislik me'yorlari hisoblanmoqda.</p>
+                <p className="text-xs text-slate-500">Materiallar hajmi, bozor stavkalari va muhandislik meʼyorlari hisoblanmoqda.</p>
               </div>
             ) : aiResult ? (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Main Analysis */}
                 <div className="lg:col-span-2 space-y-6">
+                  {aiResult.offline && (
+                    <div className="bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-xl p-4 text-sm">
+                      Bu AI tahlili emas — umumiy maslahatlar. «Tavsiya etilgan byudjet» smetaga 10% zaxira qoʻshib hisoblangan.
+                    </div>
+                  )}
                   <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-md">
                     <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
                       <Bot className="w-5 h-5 text-amber-400" /> Muhandislik Xulosasi
@@ -670,11 +682,11 @@ export default function App() {
                     <div className="space-y-3">
                       <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
                         <span className="text-xs text-slate-400 block mb-1">Dastlabki Smeta:</span>
-                        <span className="text-lg font-bold text-slate-200">{formatNumber(calculation.grandTotal)} UZS</span>
+                        <span className="text-lg font-bold text-slate-200">{formatNumber(calculation.grandTotal)} soʻm</span>
                       </div>
                       <div className="bg-amber-500/10 border border-amber-500/30 p-3.5 rounded-xl">
-                        <span className="text-xs text-amber-400 font-medium block mb-1">AI Tavsiya etilgan Byudjet (Zaxira bilan):</span>
-                        <span className="text-xl font-bold text-amber-400">{formatNumber(Math.round(aiResult.optimizedBudget || calculation.grandTotal * 1.08))} UZS</span>
+                        <span className="text-xs text-amber-400 font-medium block mb-1">{aiResult.offline ? "Zaxira bilan byudjet (+10%):" : "AI tavsiya etgan byudjet (zaxira bilan):"}</span>
+                        <span className="text-xl font-bold text-amber-400">{formatNumber(Math.round(aiResult.optimizedBudget || calculation.grandTotal * 1.08))} soʻm</span>
                       </div>
                     </div>
                   </div>
@@ -706,15 +718,15 @@ export default function App() {
                 <Bookmark className="w-5 h-5 text-amber-400" /> Saqlangan Smetalar Arxivi
               </h2>
               <p className="text-sm text-slate-400 mt-1">
-                Avval saqlangan loyihalar va smetalarni ko'rib chiqing yoki tahrirlash uchun yuklang.
+                Avval saqlangan loyihalar va smetalarni koʻrib chiqing yoki tahrirlash uchun yuklang.
               </p>
             </div>
 
             {savedEstimates.length === 0 ? (
               <div className="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center space-y-3">
                 <FileText className="w-12 h-12 text-slate-600 mx-auto" />
-                <h3 className="text-lg font-medium text-slate-300">Hozircha saqlangan smetalar yo'q</h3>
-                <p className="text-xs text-slate-500">"Smeta va Materiallar" bo'limidan loyihangizni saqlang.</p>
+                <h3 className="text-lg font-medium text-slate-300">Hozircha saqlangan smetalar yoʻq</h3>
+                <p className="text-xs text-slate-500">"Smeta va Materiallar" boʻlimidan loyihangizni saqlang.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -725,7 +737,7 @@ export default function App() {
                         <h3 className="font-bold text-slate-100 text-base">{est.title}</h3>
                         <button
                           onClick={() => {
-                            if (confirm("Bu smetani o'chirishni tasdiqlaysizmi?")) {
+                            if (confirm("Bu smetani oʻchirishni tasdiqlaysizmi?")) {
                               saveEstimatesToStorage(savedEstimates.filter(s => s.id !== est.id));
                             }
                           }}
@@ -751,7 +763,7 @@ export default function App() {
                     <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
                       <div>
                         <span className="text-[10px] text-slate-400 block">Jami Smeta:</span>
-                        <span className="font-bold text-emerald-400 text-sm">{formatNumber(est.totalCost)} UZS</span>
+                        <span className="font-bold text-emerald-400 text-sm">{formatNumber(est.totalCost)} soʻm</span>
                       </div>
                       <button
                         onClick={() => {
@@ -921,7 +933,7 @@ export default function App() {
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
                     >
                       <option value="mat_gipsokarton">Gipsokarton Shift</option>
-                      <option value="mat_boyoq">Oddiy Bo'yoq</option>
+                      <option value="mat_boyoq">Oddiy Boʻyoq</option>
                     </select>
                   </div>
                 </div>

@@ -8,7 +8,7 @@ export const DEFAULT_MATERIALS: MaterialItem[] = [
     category: 'devor',
     unit: 'dona',
     defaultPrice: 2200,
-    consumptionNorm: 51, // 1 m2 devorga (1 g'isht qalinligida ~102 dona, yarim g'isht ~51 dona)
+    consumptionNorm: 51, // 1 m2 devorga (1 gʻisht qalinligida ~102 dona, yarim gʻisht ~51 dona)
     wastePercentage: 7,
     description: 'Standart qizil pishiq g\'isht (250x120x65 mm)'
   },
@@ -78,7 +78,7 @@ export const DEFAULT_MATERIALS: MaterialItem[] = [
     id: 'mat_boyoq',
     name: 'Interyer bo\'yog\'i (Emulsiya 14kg)',
     category: 'pardoz',
-    unit: 'qop', // paqir/qop o'rniga
+    unit: 'qop', // paqir/qop oʻrniga
     defaultPrice: 240000,
     consumptionNorm: 0.08, // paqir / m2 (2 qavat uchun)
     wastePercentage: 7,
@@ -154,13 +154,13 @@ export const DEFAULT_MATERIALS: MaterialItem[] = [
     category: 'shift',
     unit: 'dona',
     defaultPrice: 55000,
-    consumptionNorm: 0.35, // dona / m2 (list o'lchami ~3m2, zapas bilan)
+    consumptionNorm: 0.35, // dona / m2 (list oʻlchami ~3m2, zapas bilan)
     wastePercentage: 8,
     description: 'Shift va devor uchun standard GKL'
   },
   {
     id: 'mat_karkas_profil',
-    name: 'CD va UD profillar to‘plami',
+    name: 'CD va UD profillar toʻplami',
     category: 'shift',
     unit: 'p.m.',
     defaultPrice: 14000,

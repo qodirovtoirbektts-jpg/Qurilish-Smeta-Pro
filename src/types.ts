@@ -23,13 +23,13 @@ export interface RoomItem {
   windowHeight: number;
   selectedWorks: {
     brickwork: boolean;
-    brickType?: string; // pishiq g'isht, gazoblok
+    brickType?: string; // pishiq gʻisht, gazoblok
     plaster: boolean;
-    finishing: boolean; // oboy / bo'yoq
+    finishing: boolean; // oboy / boʻyoq
     flooring: boolean;
     floorType: string; // laminat, kafel, linoleum
     ceiling: boolean;
-    ceilingType: string; // gipsokarton, bo'yoq
+    ceilingType: string; // gipsokarton, boʻyoq
   };
 }
 

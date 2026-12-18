@@ -3,7 +3,7 @@ import { RoomItem } from '../types';
 export const INITIAL_ROOMS: RoomItem[] = [
   {
     id: 'room_1',
-    name: 'Mehmonxona (Гостиная)',
+    name: 'Mehmonxona',
     length: 5.5,
     width: 4.0,
     height: 3.0,
@@ -26,7 +26,7 @@ export const INITIAL_ROOMS: RoomItem[] = [
   },
   {
     id: 'room_2',
-    name: 'Yotoqxona (Спальня)',
+    name: 'Yotoqxona',
     length: 4.0,
     width: 3.5,
     height: 3.0,
@@ -49,7 +49,7 @@ export const INITIAL_ROOMS: RoomItem[] = [
   },
   {
     id: 'room_3',
-    name: 'Oshxona (Кухня)',
+    name: 'Oshxona',
     length: 3.5,
     width: 3.0,
     height: 3.0,
@@ -63,7 +63,7 @@ export const INITIAL_ROOMS: RoomItem[] = [
       brickwork: false,
       brickType: 'mat_brick_pishiq',
       plaster: true,
-      finishing: true, // bo'yoq
+      finishing: true, // boʻyoq
       flooring: true,
       floorType: 'mat_kafel',
       ceiling: true,
